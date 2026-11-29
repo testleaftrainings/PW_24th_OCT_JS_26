@@ -1,0 +1,11 @@
+[{
+    "TestCaseID" : "Tc001",
+    "userName": "democsr",
+    "password": "crmsfa"
+},
+{
+    "TestCaseID" : "Tc002",
+    "userName": "demoCSR2",
+    "password": "crmsfa"
+}
+]
