@@ -1,0 +1,558 @@
+Agenda for Week7 Day1 - POM
+
+Intorduction to POM
+Creating LoginPage using constructor
+Build POM for the module(end-to-end page structure)
+Breakout
+Wrapper Methods & Custom Fixture
+Introduction to API
+
+
+POM(Page Object Model):
+-----------------------
+
+It is a design pattern for organizing the code in test automation.
+
+It helps to separate UI locators and interactions into dedicated page classes, instead of writing 
+everything inside test scripts.
+
+Each web page (or module) in the application is represented by a separate class and that class 
+contains locators and methods that act on that page.
+
+
+ex: 
+
+multi-level inheritance:
+
+Loginpage --> WelcomePage --> HomePage --> LeadPage --> CreateLeadPage --> VerifyLead
+                                      ---> AccountPage --> CreateAccountPage -->VerifyAccount
+
+
+Hierarchical inheritance:
+
+                    pwwrapper(Parent class)
+  |                  |        |           |          |                |
+Loginpage     WelcomePage   HomePage   LeadPage  CreateLeadPage  VerifyLead  (individual child classes)
+
+Features:
+---------
+
+Reusability - write once, use everywhere
+Maintainability - if UI changes, update in one place
+Readability - test scripts become clean and easy to understand
+Scalability - works well for large projects
+
+
+Page Object → UI implementation
+Test        → Test scenario & validation
+
+LeafTaps POM design and folder structure:
+│
+├── pages/
+│   ├── LoginPage.ts
+│   ├── WelcomePage.ts
+│   ├── HomePage.ts
+│   ├── LeadPage.ts
+│   ├── CreateLeadPage.ts
+│   └── ViewLeadPage.ts
+│
+├── tests/
+│   └── LeadCreation.spec.ts
+│
+├── playwright.config.ts
+├── tsconfig.json
+├── package.json
+└── package-lock.json
+
+
+Steps to create POM:
+---------------------
+
+1) Create new workspace 
+2) Install Playwright using command "npm init playwright@latest" from the root directory
+3) Create folder "pages" under root directory for reusable .ts pages 
+4) Create the spec.file under tests to import all the pages and execute the module
+5) Create the tsconfig.json under root directory with below commands
+
+//tsconfig.json
+
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "strict": true,
+    "esModuleInterop": true,
+    "moduleResolution": "node",
+    "skipLibCheck": true,
+    "ignoreDeprecations": "6.0",
+    "types": ["node"] ,
+    "resolveJsonModule": true
+  }
+}
+
+
+
+Classroom Activity:
+-------------------
+
+Create Account Module Using POM
+
+Objective:
+
+Implement the Create Account module using the Page Object Model (POM) design pattern in Playwright 
+with TypeScript.
+
+Task:
+
+Create a dedicated Page Object class for the Create Account page.
+Identify and define the required locators.
+Create reusable methods for each user action.
+Create a test case that uses the Page Object methods.
+Add appropriate assertions to verify the account creation flow.
+
+
+Expected Structure:
+
+pages/
+ └── CreateAccountPage.ts
+
+tests/
+ └── createAccount.spec.ts
+
+
+Expected Outcome:
+
+The test should successfully perform the Create Account flow using POM and verify the expected
+result using Playwright assertions.
+
+1. Wrapper Methods
+- Abstract Wrapper Class
+- Reusable Playwright methods
+- Centralizing common actions
+
+2. Data Parameterization
+- Read URL from .env
+- Read login credentials from JSON
+- Parameterize test data
+
+3. Faker Library
+- Dynamic test data generation
+- Using Faker in Playwright tests
+
+4. Custom Fixture
+- Creating custom fixtures
+- Reusing Page Objects
+- Avoiding repeated object creation
+
+Wrapper Method: 
+---------------
+
+A wrapper method is a method that encapsulates an existing method or multiple operations and may 
+add additional logic, making the functionality reusable and easier to maintain.
+
+Example:
+
+Suppose you repeatedly use:
+
+await page.getByRole("button", { name: "Login" }).click();
+
+
+
+We can create a wrapper method:
+
+async function clickLogin(page: Page) {
+    console.log("Clicking Login button");
+    await page.getByRole("button", { name: "Login" }).click();
+    await page.getByRole(selctor.role,{name:'Login'})
+    
+}
+
+
+
+Now we can simply use:
+await clickLogin(page);
+
+Benefits:
+
+- Reusability
+- Maintainability
+- Reduces duplicate code
+- Centralizes common actions
+- Easier to update locators
+
+
+Abstract Wrapper Class:
+-----------------------
+
+Instead of creating individual wrapper functions, we can create an abstract wrapper class 
+containing reusable Playwright methods.
+
+Example:
+import { Page, Locator } from "@playwright/test";
+
+export abstract class PWWrapper {
+
+    constructor(protected page: Page) {}
+
+    async click(locator: Locator) {
+        await locator.click();
+    }
+
+    async fill(locator: Locator, data: string) {
+        await locator.fill(data);
+    }
+
+    async getText(locator: Locator) {
+        return await locator.innerText();
+    }
+}
+
+A Page Object can extend this wrapper:
+
+export class LoginPage extends PWWrapper {
+
+    private username = this.page.getByLabel("Username");
+    private password = this.page.getByLabel("Password");
+    private loginButton = this.page.getByRole("button", { name: "Login" });
+
+    async login(user: string, pwd: string) {
+        await this.fill(this.username, user);
+        await this.fill(this.password, pwd);
+        await this.click(this.loginButton);
+    }
+}
+
+Flow:
+-----
+
+Page Object
+     ↓
+extends
+     ↓
+Abstract Wrapper Class
+     ↓
+Reusable Methods
+     ↓
+click()
+fill()
+getText()
+
+
+
+Data Parameterization:
+----------------------
+
+Data parameterization means providing test data from external sources instead of hard-coding the 
+data directly inside the test.
+
+Examples:
+.env
+JSON
+CSV
+Excel
+Test Data Files
+
+Read URL from .env file:
+------------------------
+
+Installation:
+npm install dotenv
+
+Import:
+import dotenv from "dotenv";
+
+dotenv.config()
+
+.env
+BASE_URL=https://example.com
+
+Usage
+await page.goto(process.env.BASE_URL!);
+
+Benefit:
+--------
+
+Instead of changing the URL inside every test, we can change it in the .env file.
+For example:
+DEV  → https://dev.example.com
+QA   → https://qa.example.com
+UAT  → https://uat.example.com
+
+Read Login Data from JSON:
+--------------------------
+
+Example:
+test-data/login.json
+{
+    "username": "demoUser",
+    "password": "demoPassword"
+}
+
+Read the JSON file:
+import loginData from "../test-data/login.json";
+
+Use it:
+await loginPage.login(
+    loginData.username,
+    loginData.password
+);
+
+Benefit:
+--------
+
+The test logic and test data are separated.
+
+Test Script
+     ↓
+Test Data
+     ↓
+JSON
+
+
+Faker Library:
+--------------
+
+Faker is a test-data generation library used to create realistic and dynamic test data instead of
+hard-coding test values.
+
+Installation:
+npm install @faker-js/faker
+
+Import:
+import { faker } from "@faker-js/faker";
+
+Examples
+faker.person.firstName()
+
+faker.person.lastName()
+
+faker.company.name()
+
+faker.company.buzzNoun()
+
+faker.internet.email()
+
+faker.phone.number()
+
+faker.location.city()
+
+faker.location.country()
+
+Example:
+const firstName = faker.person.firstName();
+const lastName = faker.person.lastName();
+const email = faker.internet.email();
+
+console.log(firstName);
+console.log(lastName);
+console.log(email);
+
+Why Faker?
+Instead of:
+const firstName = "Sindhu";
+
+We can generate:
+const firstName = faker.person.firstName();
+
+Every execution can generate different test data.
+
+
+Custom Fixture:
+---------------
+
+A custom fixture is a user-defined fixture that extends Playwright's built-in fixtures such as page,
+browser, and context to provide custom setup, data, objects, or functionality.
+
+
+Custom Fixture = Reusable setup or functionality created on top of Playwright's built-in fixtures.
+
+Example:
+--------
+
+//customFixture.ts
+
+import { test as base } from "@playwright/test";
+import { LoginPage } from "../pages/LoginPage";
+
+export const test = base.extend<{
+    loginPage: LoginPage;
+}>({
+    loginPage: async ({ page }, use) => {
+        const loginPage = new LoginPage(page);
+
+        await use(loginPage);
+    }
+});
+
+Now we can use the custom fixture directly in the test.
+
+Test
+import { test } from "./customFixture";
+
+test("Login test", async ({ loginPage }) => {
+
+    await loginPage.login(
+        "user",
+        "password"
+    );
+
+});
+
+Instead of creating the object manually in every test:
+const loginPage = new LoginPage(page);
+
+the fixture provides it:
+async ({ loginPage }) => {
+
+Flow
+Playwright Built-in Fixture
+          ↓
+         page
+          ↓
+    Custom Fixture
+          ↓
+      LoginPage
+          ↓
+      loginPage
+          ↓
+         Test
+
+Why Custom Fixture?
+
+Without Custom Fixture:
+-----------------------
+
+test("Test 1", async ({ page }) => {
+
+    const loginPage = new LoginPage(page);
+
+});
+
+test("Test 2", async ({ page }) => {
+
+    const loginPage = new LoginPage(page);
+
+});
+
+
+
+With Custom Fixture:
+--------------------
+
+test("Test 1", async ({ loginPage }) => {
+    await loginPage.login();
+});
+
+test("Test 2", async ({ loginPage }) => {
+    await loginPage.login();
+});
+
+
+Key Benefits:
+-------------
+
+- Reusable Page Objects
+- Reduces repetitive object creation in test files
+- Centralizes test setup
+- Cleaner test scripts
+- Better maintainability
+- Works well with POM
+
+Note:
+I would not say that custom fixtures completely avoid object creation. The LoginPage object is 
+still created by the fixture:
+const loginPage = new LoginPage(page);
+
+The advantage is that the test files don't need to repeatedly create the Page Object themselves. 
+Playwright's fixture mechanism manages that setup and provides the object to the test.
+
+POM
+ ↓
+Abstract Wrapper Class
+ ↓
+Reusable Wrapper Methods
+ ↓
+Environment / JSON Data Parameterization
+ ↓
+Faker – Dynamic Data
+ ↓
+Custom Fixture
+ ↓
+Clean & Maintainable Playwright Tests
+
+1. Introduction to REST API  
+* Overview of REST architecture and principles.
+
+2. Headers  
+* Understanding HTTP headers and their significance in API requests.  
+
+3. Verbs (POST, PUT, GET, DELETE, PATCH)  
+* Explanation of HTTP methods and their use cases.  
+
+4. Request Body & Response Body  
+* Understanding the structure and purpose of request and response payloads.  
+
+5. Authorization Types  
+* Overview of different authorization methods (e.g., Basic Auth, OAuth2).
+
+6. Create record in Salesforce
+* Practical exercise- Working on creating a Lead using POST and retrieve using GET requests. 
+
+
+API → Application Programming Interface
+----------------------------------------
+
+An API (Application Programming Interface) is a mechanism that allows two software systems or 
+applications to communicate and exchange data.
+
+API Testing verifies the backend functionality by directly sending requests to APIs and 
+validating. API testing can be performed without interacting with the UI.
+
+Request
+Response
+Status code
+Response body
+Headers
+Authentication
+Data
+Business logic
+
+
+
+REST → Representational State Transfer
+---------------------------------------
+
+REST is an architectural style used for designing web services.
+REST APIs commonly use standard HTTP methods to perform CRUD operations.
+
+UI -> Customer facing interface
+API -> Middle ware 
+
+Five Steps process for API testing
+------------------------------------
+
+1. Documentation
+: Understanding the API's purpose, structure, and usempId guidelines before testing.
+Example: 
+: Reading Swagger docs that describe how the incident API works in an application.
+
+2. Endpoints: 
+: Specific URLs that represent resources or actions to be tested.
+Example: 
+:https://hostname/services/oauth2/token
+
+3. Methods: 
+: HTTP operations (GET, POST, PATCH, PUT, DELETE, etc.) that define the type of action on the 
+resource.
+Example: 
+: GET /incident → fetch incidents; POST /incident → create a new incident.
+
+4. Headers: 
+: Metadata sent with requests or responses to control and describe API behavior.
+Example: 
+Content-Type: application/json, Accept: application/json.
+
+5. Authorization: 
+: Security mechanism to verify and allow only valid users or systems to access the API.
+Example: 
+Authorization: Bearer <token> or Basic Auth with username & password.
