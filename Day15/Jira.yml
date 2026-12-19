@@ -1,0 +1,47 @@
+
+Axios is a Promise-based JavaScript HTTP client used to send and receive requests 
+between web browsers
+ (or Node.js) and servers or APIs.
+
+Axios is a lightweight HTTP client used for making API requests inside application 
+code, whereas Playwright's APIRequestContext is specifically built for automated 
+testing. While both send HTTP requests, they are designed for completely different 
+stages of software development.
+
+
+What Axios is Used For
+
+Axios is a promise-based HTTP client for JavaScript (running in both the browser and Node.js). Developers use it to power the actual data flow of an application:
+• Frontend-to-Backend Communication: Fetching data in React, Vue, or Angular apps to 
+display on a user's screen.
+• Server-to-Server Calls: Making requests from a Node.js backend to third-party 
+services (e.g., Stripe, Twilio, or internal microservices).
+• Request/Response Interceptors: Automatically attaching authentication tokens 
+(like JWTs) to every outgoing request or globally handling 401/500 errors before 
+the app processes the data.
+• Automatic JSON Handling: Automatically serializing JavaScript objects into JSON 
+and parsing JSON responses without extra boilerplate.
+
+Why Not Use Playwright's API Request Instead?
+
+Playwright is an end-to-end testing framework. Its request fixture (APIRequestContext)
+ is built to support test suites, not to run inside a live production app:
+• Heavyweight Dependencies: Playwright comes bundled with browser automation engines 
+and heavy Node.js dependencies. Including it in a frontend bundle would crash the
+ browser or bloat the app to hundreds of megabytes.
+• Environment Limits: Playwright only runs in Node.js (server/test environments). 
+It cannot run natively inside a user's web browser like Axios can.
+• Test-Specific Features: Playwright's API tools are designed to share cookies and 
+session storage directly with a headless browser instance—for example, logging in 
+via API to speed up a UI test. Production apps don't need browser-context state 
+sharing.
+
+cmd:
+npm install axios
+
+UserName - email id
+API key 
+token - password
+endpoit uri
+
+ATATT3xFfGF0l5mg11gIUeEciPDbr6b8js5YrDkPsnBXI0gtiJGVOMll72qSrbXHShmqfIVJSykWhky3luekbp9LkyHa-7X3NTHBONtgdWhKzGo70UrJ0N_IK4jhes_xL8WvBPuqbX4rk_JQa-ovqO_9yF5urYcOseqEbIHbO-Q33A60m_7rAXc=52F6AA88
